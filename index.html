@@ -111,14 +111,19 @@ fieldset.card{min-width:0}
 .triage-img img{display:block;width:100%;height:auto}
 .pts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
 .pt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:150px;padding:18px 20px;background:#fff;border:var(--bd);border-radius:var(--r-lg);cursor:pointer;text-align:left;transition:transform .08s,box-shadow .08s}
-.pt:hover{background:var(--cream)}
-.pt__lb{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--gray)}
+.pt:hover{filter:brightness(1.07)}
+.pt--red{background:#C9281A;color:#fff}
+.pt--yellow{background:#FFC629;color:var(--char)}
+.pt--green{background:#1B7A43;color:#fff}
+.pt--black{background:#1D1D1B;color:#fff}
+.pt__lb{font-family:var(--mono);font-size:15px;font-weight:900;letter-spacing:.1em}
 .pt__id{font-size:60px;font-weight:900;line-height:1}
-.pt__desc{font-size:14px;font-weight:700;line-height:1.5}
-.pt__rank{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;border:var(--bd);border-radius:50%;font-family:var(--mono);font-size:20px;font-weight:800;background:var(--yellow);color:var(--char)}
-.pt.on{background:var(--navy);color:var(--cream);box-shadow:4px 4px 0 var(--char);transform:translate(-2px,-2px)}
-.pt.on .pt__lb{color:var(--yellow)}
-.pt:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+.pt__desc{font-size:17px;font-weight:900;line-height:1.5}
+.pt__desc i{display:block;font-style:normal}
+.pt__color{margin-top:auto;padding:2px 14px;border:2px solid currentColor;border-radius:999px;font-size:14px;font-weight:900}
+.pt__rank{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;border:var(--bd);border-radius:50%;font-family:var(--mono);font-size:20px;font-weight:800;background:#fff;color:var(--char)}
+.pt.on{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--navy);transform:translateY(-2px)}
+.pt:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 .seq{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px;padding-top:22px;border-top:2px dashed var(--char)}
 .seq__label{font-weight:900;margin-right:6px}
 .slot{width:56px;height:56px;display:grid;place-items:center;border:var(--bd);border-radius:var(--r-md);font-size:26px;font-weight:900;background:#fff}
@@ -175,7 +180,8 @@ fieldset.card{min-width:0}
   .opt b{font-size:24px}
   .opt small{font-size:11px}
   .pts{grid-template-columns:1fr 1fr;gap:12px}
-  .pt{min-height:128px;padding:16px}
+  .pt{min-height:128px;padding:16px 14px}
+  .pt__desc{font-size:16px}
   .pt__id{font-size:48px}
   .slot{width:48px;height:48px;font-size:22px}
   .seq{gap:8px}
@@ -361,13 +367,14 @@ const CONFIG = {
   SCHOOLS: ['中山醫學大學', '國立中山大學後醫學系', '國防醫學大學'],
   GRADES: ['五年級', '六年級', '後醫系三年級', '後醫系四年級'],
   TRIAGE_IMAGE: '',          // 檢傷情境圖網址（選填）
-  PATIENTS: [                // 病患卡片說明（選填）
-    { id: 'A', desc: '' },
-    { id: 'B', desc: '' },
-    { id: 'C', desc: '' },
-    { id: 'D', desc: '' }
+  PATIENTS: [                // 病患卡片：狀態與檢傷顏色（color：red / yellow / green / black）
+    { id: 'A', status: ['大量出血', '呼吸急促'], color: 'red' },
+    { id: 'B', status: ['意識清楚', '下肢骨折'], color: 'yellow' },
+    { id: 'C', status: ['可自行行走', '輕微擦傷'], color: 'green' },
+    { id: 'D', status: ['無呼吸', '無脈搏'], color: 'black' }
   ]
 };
+const TRIAGE_COLORS = { red: '紅色', yellow: '黃色', green: '綠色', black: '黑色' };
 const AGREE = ['非常不同意', '不同意', '普通', '同意', '非常同意'];
 const FIT   = ['非常不合適', '不合適', '普通', '合適', '非常合適'];
 const QUESTIONS = [
@@ -417,10 +424,11 @@ function renderLikert() {
 }
 function renderPatients() {
   $('#pts').innerHTML = CONFIG.PATIENTS.map(p => `
-    <button type="button" class="pt" data-id="${p.id}" aria-pressed="false">
-      <span class="pt__lb">PATIENT</span>
+    <button type="button" class="pt pt--${p.color}" data-id="${p.id}" aria-pressed="false">
+      <span class="pt__lb">病患</span>
       <span class="pt__id">${p.id}</span>
-      ${p.desc ? `<span class="pt__desc">${p.desc}</span>` : ''}
+      <span class="pt__desc">${p.status.map(t => `<i>${t}</i>`).join('')}</span>
+      <span class="pt__color">${TRIAGE_COLORS[p.color]}</span>
       <span class="pt__rank" hidden></span>
     </button>`).join('');
   if (CONFIG.TRIAGE_IMAGE) { $('#triageImg').hidden = false; $('#triageImg img').src = CONFIG.TRIAGE_IMAGE; }
